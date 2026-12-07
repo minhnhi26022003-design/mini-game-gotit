@@ -1,0 +1,95 @@
+/* Glass "jelly" buttons – Ultimate Quiz
+   Transparent glass + light that follows the finger + jelly squish on press.
+   Needs glass.js (sets --mx/--my/--rx/--ry and the press/jelly classes). */
+
+.gb {
+  --mx: 50%; --my: 30%; --rx: 0deg; --ry: 0deg; --tint: 255, 255, 255; --glow: 255, 255, 255; --a: .34; --b: .12;
+  position: relative; width: 100%; isolation: isolate; overflow: hidden; cursor: pointer;
+  border-radius: 18px; padding: 20px 12px; color: #fff; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  font: 600 14px/1.25 var(--display); letter-spacing: .2em; text-transform: uppercase;
+  /* see-through glass: low-alpha tint + blur of what is behind */
+  background:
+    radial-gradient(120% 90% at var(--mx) var(--my), rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, rgba(var(--tint), var(--a)), rgba(var(--tint), var(--b)) 60%, rgba(var(--tint), calc(var(--b) + .1)));
+  backdrop-filter: blur(8px) saturate(1.6); -webkit-backdrop-filter: blur(8px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .28);
+  box-shadow:
+    0 14px 32px rgba(var(--glow), .22),               /* coloured glow under */
+    inset 0 1px 1px rgba(255, 255, 255, .75),         /* sharp top edge */
+    inset 0 -1px 1px rgba(255, 255, 255, .25),        /* bottom edge */
+    inset 0 0 0 1px rgba(255, 255, 255, .06),
+    inset 0 -14px 26px rgba(var(--tint), .18),        /* light caught at the bottom (refraction) */
+    inset 0 10px 18px rgba(255, 255, 255, .10);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .35);
+  transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(var(--s, 1), var(--sy, 1));
+  transition: transform .35s cubic-bezier(.2, 1.4, .4, 1), box-shadow .3s, background-color .3s;
+  will-change: transform;
+}
+/* glossy curved reflection on the top half */
+.gb::before {
+  content: ''; position: absolute; left: 4%; right: 4%; top: 2px; height: 48%; z-index: -1; pointer-events: none;
+  border-radius: 16px 16px 50% 50% / 16px 16px 22px 22px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .02));
+  opacity: .9; transition: opacity .3s, transform .3s;
+}
+/* rim light that follows the finger (edge glint) */
+.gb::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: 1; pointer-events: none;
+  background: radial-gradient(60% 120% at var(--mx) var(--my), rgba(255, 255, 255, .95), rgba(255, 255, 255, .15) 40%, rgba(255, 255, 255, 0) 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .55; transition: opacity .3s;
+}
+.gb:hover::after, .gb.is-active::after { opacity: 1; }
+.gb > * { position: relative; z-index: 2; }
+
+/* press: squash into the screen */
+.gb.is-press { --s: .955; --sy: .9; transition: transform .12s cubic-bezier(.3, 0, .3, 1);
+  box-shadow: 0 4px 12px rgba(var(--glow), .2), inset 0 2px 12px rgba(0, 0, 0, .35), inset 0 -1px 1px rgba(255, 255, 255, .3), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.gb.is-press::before { opacity: .45; transform: translateY(2px) scaleY(.85); }
+/* release: jelly wobble */
+.gb.is-jelly { animation: gbJelly .62s cubic-bezier(.25, .9, .3, 1.2); }
+@keyframes gbJelly {
+  0%   { transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.955, .9); }
+  30%  { transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.05, .96); }
+  50%  { transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.98, 1.04); }
+  70%  { transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1.015, .99); }
+  100% { transform: perspective(600px) rotateX(var(--rx)) rotateY(var(--ry)) scale(1, 1); }
+}
+/* finger splash */
+.gb .gb-splash { position: absolute; z-index: 1; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, rgba(255, 255, 255, .5), rgba(255, 255, 255, .12) 40%, rgba(255, 255, 255, 0) 70%); animation: gbSplash .7s ease-out forwards; }
+@keyframes gbSplash { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+/* ---------- colour variants ---------- */
+.gb-host { --tint: 70, 160, 230; --glow: 40, 150, 230; --a: .62; --b: .38; font-size: 19px; letter-spacing: .05em; white-space: nowrap; font-weight: 700; padding: 22px 12px; }
+.gb-red  { --tint: 232, 32, 42;  --glow: 232, 32, 42; --a: .7; --b: .45; }
+.gb-red.is-locked { --tint: 120, 30, 38; --glow: 0, 0, 0; --a: .5; --b: .3; opacity: .85; }
+.gb-clear { --tint: 255, 255, 255; --glow: 0, 0, 0; }
+/* gradient rim (gold → red → magenta → blue) for LET'S GO / LOCK IN */
+.gb-rim { --tint: 255, 255, 255; --glow: 248, 164, 0; }
+.gb-rim .rim { position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; z-index: 1; pointer-events: none;
+  background: linear-gradient(var(--rimAngle, 90deg), #f8a400, #e8202a 40%, #e600fa 65%, #0066f8);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: rimSpin 5s linear infinite; }
+@property --rimAngle { syntax: '<angle>'; inherits: false; initial-value: 90deg; }
+@keyframes rimSpin { to { --rimAngle: 450deg; } }
+
+/* answer tiles */
+.gb-ans { display: flex; align-items: center; gap: 14px; text-align: left; padding: 22px 18px; font: 600 22px var(--display); letter-spacing: 0; text-transform: none; }
+.gb-ans .lt { width: 34px; height: 34px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--display);
+  background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .6); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .6); }
+.gb-ans { --a: .55; --b: .3; }
+.gb-ans.A { --tint: 232, 32, 42;  --glow: 232, 32, 42; }
+.gb-ans.B { --tint: 0, 102, 248;  --glow: 0, 102, 248; }
+.gb-ans.C { --tint: 248, 164, 0;  --glow: 248, 164, 0; }
+.gb-ans.D { --tint: 200, 0, 250;  --glow: 200, 0, 250; }
+.gb-ans.is-selected { --s: 1.03; --sy: 1.03; border: 2.5px solid rgba(255, 255, 255, .95);
+  background: radial-gradient(120% 90% at var(--mx) var(--my), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(var(--tint), .75), rgba(var(--tint), .5)); }
+.gb-ans.is-selected .lt { background: #fff; color: #222; }
+.gb-ans.is-dim { opacity: .38; filter: saturate(.7); }
+
+@media (prefers-reduced-motion: reduce) { .gb, .gb.is-jelly { animation: none; transition: none; } }
+
+/* bright white glass (like the reference LOCK IN) */
+.gb-white { --tint: 255, 255, 255; --glow: 255, 255, 255; --a: .92; --b: .78; color: #1d1424; text-shadow: none; font-size: 17px; font-weight: 700; padding: 22px 12px; }
+.gb-white:disabled { --a: .22; --b: .1; color: rgba(255,255,255,.55); }
+.gb:disabled { cursor: default; }

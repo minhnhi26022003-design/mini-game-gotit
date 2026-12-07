@@ -1,0 +1,62 @@
+[
+  {
+    "topic": "Vũ trụ",
+    "question": "Hành tinh nào được gọi là Hành tinh Đỏ?",
+    "choices": [
+      "Sao Kim",
+      "Sao Hỏa",
+      "Sao Mộc",
+      "Sao Thổ"
+    ],
+    "answer": 1,
+    "photos": [
+      "/hanh-tinh.jpg"
+    ]
+  },
+  {
+    "topic": "Động vật",
+    "question": "Con nhện có bao nhiêu chân?",
+    "choices": [
+      "10",
+      "6",
+      "8",
+      "12"
+    ],
+    "answer": 2,
+    "photos": []
+  },
+  {
+    "topic": "Ẩm thực",
+    "question": "Đúng hay sai: cà chua là một loại quả.",
+    "choices": [
+      "Đúng",
+      "Sai"
+    ],
+    "answer": 0,
+    "photos": []
+  },
+  {
+    "topic": "Trái Đất",
+    "question": "Đại dương nào lớn nhất thế giới?",
+    "choices": [
+      "Đại Tây Dương",
+      "Ấn Độ Dương",
+      "Bắc Băng Dương",
+      "Thái Bình Dương"
+    ],
+    "answer": 3,
+    "photos": []
+  },
+  {
+    "topic": "Thể thao",
+    "question": "Một đội bóng đá có bao nhiêu cầu thủ trên sân cùng lúc?",
+    "choices": [
+      "11",
+      "10",
+      "12",
+      "9"
+    ],
+    "answer": 0,
+    "photos": []
+  }
+]

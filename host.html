@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#070606">
+<title>Người dẫn – All In Party</title>
+<link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="/phone.css">
+<link rel="stylesheet" href="/glass-buttons.css">
+<style>
+  .hdr { position: relative; z-index: 3; flex: none; text-align: center; padding: 14px 50px 10px; }
+  .hdr .lbl { font: 600 12px/34px var(--display); letter-spacing: .22em; color: #fff; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .back, .menu { position: absolute; top: 14px; z-index: 2; width: 34px; height: 34px; display: grid; place-items: center; color: var(--mute); font-size: 16px; }
+  .back { left: 10px; } .menu { right: 10px; letter-spacing: 1px; }
+  .script { flex: 1; overflow-y: auto; padding: 8px 22px 30px; -webkit-mask: linear-gradient(#000 85%, transparent); mask: linear-gradient(#000 85%, transparent); }
+  .script .k { font: 600 11px var(--display); letter-spacing: .25em; color: var(--mute); margin: 18px 0 8px; text-transform: uppercase; }
+  .script p { font: 600 20px/1.55 var(--body); margin-bottom: 18px; }
+  .script .k { margin-top: 24px; }
+  .script .st { margin-top: 6px; line-height: 1.5; }
+  .script em { font-style: italic; }
+  .script p, .script .big { text-wrap: pretty; }
+  .script .hl { color: var(--gold); }
+  .script .cr { color: var(--blue); }
+  .script .st { font: 600 17px var(--body); display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .script .st i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .script .st.ok i { background: var(--green); }
+  .script .big { font: 700 27px/1.28 var(--display); margin: 8px 0; }
+  .foot { flex: none; padding: 0 14px 16px; position: relative; }
+  .foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: radial-gradient(80% 100% at 50% 100%, rgba(246,194,28,.28), transparent 70%); pointer-events: none; }
+  .mainbtn { position: relative; width: 100%; padding: 22px 8px; border-radius: 14px; font: 700 22px var(--display); letter-spacing: .1em; text-transform: uppercase; color: #fff;
+    background: linear-gradient(180deg, #4a8fb8, #2f6f96); border: 1px solid rgba(255,255,255,.35); box-shadow: 0 10px 30px rgba(42,167,232,.25), inset 0 1px 0 rgba(255,255,255,.4); }
+  .mainbtn.two { font-size: 17px; line-height: 1.15; }
+  .mainbtn:active { transform: scale(.98); }
+  .mainbtn[disabled] { opacity: .45; }
+  .skip { display: block; margin: 12px auto 0; font: 600 11px var(--display); letter-spacing: .2em; color: var(--mute); position: relative; }
+  .ans { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); width: 100%; text-align: left; position: relative; }
+  .ans .ic { width: 26px; height: 26px; flex: none; }
+  .ans .tx { flex: 1; font: 600 11px var(--display); letter-spacing: .15em; color: var(--mute); }
+  .ans .tx b { display: block; color: #fff; font: 600 17px var(--body); letter-spacing: 0; margin-top: 2px; }
+  .ans .rt { font: 600 11px var(--body); color: var(--mute); text-align: right; }
+  .ans .saved { color: var(--green); font: 600 9px var(--display); letter-spacing: .1em; }
+  .picker { position: absolute; left: 12px; right: 12px; bottom: 100px; z-index: 10; padding: 12px; border-radius: 14px; background: #151010; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 -10px 40px rgba(0,0,0,.6); }
+  .picker .k { font: 600 9px var(--display); letter-spacing: .22em; color: var(--mute); margin: 2px 4px 10px; }
+  .picker button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 12px; border-radius: 10px; font: 600 17px var(--body); text-align: left; border: 1px solid transparent; margin-bottom: 4px; }
+  .picker button.on { border-color: rgba(246,194,28,.6); background: rgba(246,194,28,.08); }
+  .picker button .cur { margin-left: auto; font: 600 8px var(--display); letter-spacing: .15em; color: var(--gold); }
+  .picker .note { font-size: 10px; color: var(--mute); margin: 8px 4px 0; }
+  .sheet { position: absolute; right: 12px; top: 56px; z-index: 20; background: #1a1313; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 6px; min-width: 200px; }
+  .sheet button { display: block; width: 100%; text-align: left; padding: 12px; font: 600 13px var(--body); border-radius: 8px; }
+  .sheet button:active { background: rgba(255,255,255,.08); }
+  .codebox { font: 600 12px var(--display); letter-spacing: .2em; color: var(--mute); }
+.people .pr { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.people .pr .nm { flex: 1; min-width: 0; font: 600 16px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.people .pr .nm small { display: block; font: 500 12px var(--body); color: rgba(255,255,255,.7); margin-top: 2px; }
+.people .pr .pt { font: 700 16px var(--display); color: var(--gold); }
+.people .pr button { width: 38px; height: 38px; border-radius: 50%; background: rgba(232,32,42,.25); border: 1px solid rgba(232,32,42,.6); color: #fff; font-size: 16px; flex: none; }
+#next[disabled] { opacity: .55; }
+/* ---------- PC layout ---------- */
+body.wide .phone { padding: 18px; }
+body.wide .phone .frame { max-width: 1320px; }
+body.wide .hdr { padding: 16px 60px 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+body.wide .hdr .lbl { font-size: 14px; }
+.wgrid { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(380px, 1fr); }
+.wl { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid rgba(255,255,255,.08); }
+.wl .script { padding: 18px 40px 40px; }
+.wl .script p { font-size: 24px; } .wl .script .big { font-size: 34px; } .wl .script .k { font-size: 12px; }
+.wr { min-height: 0; display: flex; flex-direction: column; }
+.side { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 22px 8px; }
+.wr .foot { padding: 0 22px 10px; }
+.wr .keys { text-align: center; font: 500 12px var(--body); color: rgba(255,255,255,.55); padding-bottom: 14px; }
+.box { border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); padding: 14px 16px; margin-bottom: 14px; }
+.box .k { font: 600 11px var(--display); letter-spacing: .22em; color: rgba(255,255,255,.65); margin-bottom: 10px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats div { border-radius: 10px; background: rgba(255,255,255,.04); padding: 10px 12px; }
+.stats b { display: block; font: 800 26px var(--display); color: var(--gold); }
+.stats span { font: 500 12px var(--body); color: rgba(255,255,255,.75); }
+.qq { font: 700 19px/1.35 var(--body); margin-bottom: 10px; }
+.qc { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; margin-bottom: 6px; border: 1px solid transparent; }
+.qc.on { border-color: rgba(63,209,90,.6); background: rgba(63,209,90,.1); }
+.qc .l { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--display); flex: none; }
+.qc .l0 { background: #e8202a; } .qc .l1 { background: #1f8ae8; } .qc .l2 { background: #f0b000; } .qc .l3 { background: #a000e8; }
+.qc .t { flex: 1; font: 600 16px var(--body); }
+.qc .n { font: 500 12px var(--body); color: rgba(255,255,255,.7); white-space: nowrap; }
+.qc .ok { font: 700 10px var(--display); letter-spacing: .12em; color: #3fd15a; }
+.sr { display: flex; align-items: center; gap: 12px; padding: 7px 4px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.sr .rk { width: 24px; font: 800 15px var(--display); color: var(--gold); }
+.sr .nm { flex: 1; font: 600 15px var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr .pt { font: 800 15px var(--display); }
+body.wide .picker { bottom: 110px; }
+</style>
+</head>
+<body>
+<div class="phone"><div class="frame"><div class="inner">
+  <div class="wordmark wm" id="wm"><span>&nbsp;</span><span>&nbsp;</span></div>
+  <div class="screen" id="app"></div>
+</div></div></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/glass.js"></script>
+<script src="/host.js"></script>
+</body>
+</html>

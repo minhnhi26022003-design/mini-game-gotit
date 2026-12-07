@@ -1,0 +1,20 @@
+{
+  "name": "all-in-party",
+  "version": "1.0.0",
+  "description": "All In Party \u2013 quiz c\u01b0\u1ee3c \u0111i\u1ec3m realtime (m\u00e1y chi\u1ebfu + \u0111i\u1ec7n tho\u1ea1i)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

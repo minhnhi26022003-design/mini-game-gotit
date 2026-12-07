@@ -1,0 +1,7 @@
+node_modules/
+dist/
+shots/
+state.json
+uploads/
+.env
+.DS_Store

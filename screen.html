@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All In Party – Big Screen</title>
+<link rel="stylesheet" href="/shared.css">
+<link rel="stylesheet" href="/screen.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+    <div id="glow" class="glow-default"></div>
+    <div class="wm wordmark" id="wm"><span>&nbsp;</span><span>&nbsp;</span></div>
+    <div id="scene"></div>
+    <div id="offline" class="hidden">Đang kết nối…</div>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<button id="snd" class="needs" title="Âm thanh"><i></i><span></span></button>
+<script src="/sfx.js"></script>
+<script src="/screen.js"></script>
+</body>
+</html>

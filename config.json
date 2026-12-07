@@ -1,0 +1,24 @@
+{
+  "eventName": "Year End Party",
+  "brandTop": "ALL IN",
+  "brandBottom": "PARTY",
+  "presentedBy": "Got It",
+  "gameTitle": "All In Party",
+  "startPoints": 100,
+  "minBet": 10,
+  "betStep": 5,
+  "answerSeconds": 30,
+  "maxPlayers": 300,
+  "departments": [
+    "Kinh doanh",
+    "Marketing",
+    "Sản phẩm",
+    "Công nghệ",
+    "Vận hành",
+    "Chăm sóc khách hàng",
+    "Nhân sự",
+    "Tài chính - Kế toán",
+    "Ban Giám đốc",
+    "Khác"
+  ]
+}
