@@ -210,7 +210,7 @@
         const pre = ph === 'answering' && now() < S.readyAt;
         h = `${cornerIcon()}
           <div class="mq-wrap top-banner rim ${ph === 'answering' ? 'fly' : ''}" data-chase="gold"><div class="mq-tag">${esc(c.gameTitle)}</div>${fcard('red', qInner(q, false))}</div>
-          ${ph === 'answer' ? `<div class="rays hidden rc-${FC[S.correct] || 'yellow'}" data-rays></div>` : ''}
+          ${ph === 'answer' ? `<div class="rays pre rc-${FC[S.correct] || 'yellow'}" data-rays></div>` : ''}
           <div class="choices ${ph}" data-choices>${choices.map((t, i) => `
             <div class="ch ${L[i]}" data-ch="${i}">
               ${ph === 'answering' ? `<div class="ph0">${L[i]}</div>` : ''}
@@ -309,7 +309,6 @@
 
   // keep the right answer + the most-picked wrong one (tie: more points bet stays), knock out the rest,
   // tease back and forth between the last two, then reveal at S.revealAt
-  const REVEAL_MS = 14000;
   function knockout() {
     const correct = S.correct;
     const cards = [...scene.querySelectorAll('[data-ch]')];
@@ -320,6 +319,7 @@
       const n = document.createElement('div'); n.className = 'noright'; n.textContent = 'Không có đáp án nào là đúng cả. Mọi người bảo toàn điểm số.';
       $('.sc').appendChild(n); return;
     }
+    cards.forEach((el) => { const f = el.querySelector('.fcard'); if (f && !f.querySelector('.ring')) f.insertAdjacentHTML('beforeend', '<i class="ring"></i>'); });
     const v = (i) => (S.votes || [])[i] || { count: 0, stake: 0 };
     const wrong = cards.map((el) => Number(el.dataset.ch)).filter((i) => i !== correct)
       .sort((a, b) => v(a).count - v(b).count || v(a).stake - v(b).stake || b - a); // fewest picks first
@@ -334,37 +334,48 @@
       if (two.length === 2) { move(two[0], W / 2 - half, 1.12); move(two[1], W / 2 + half, 1.12); } else move(two[0], W / 2, 1.12);
       box.classList.add('duel');
     };
-    let instant = false;
+    let instant = false; let done = false;
     const reveal = () => {
-      box.classList.remove('teasing'); cards.forEach((el) => el.classList.remove('hl', 'rise'));
+      done = true;
+      box.classList.remove('teasing'); cards.forEach((el) => el.classList.remove('hl', 'rise', 'fall'));
       const w = card(correct); const r = card(rival);
       if (r) r.classList.add('gone');
       if (w) { w.classList.add('win'); move(w, W / 2, 1.2); }
       if (window.SFX && !instant) SFX.play('reveal', 0.9, { duck: 0.35 });
-      later(() => { const ry = $('[data-rays]'); if (ry) ry.classList.remove('hidden'); }, 500);
+      later(() => { const ry = $('[data-rays]'); if (ry) ry.classList.add('on'); }, 250);
     };
+    const REVEAL_MS = S.revealMs || 10000; const tease = S.tease || 'plain';
     const start = (S.revealAt || now()) - REVEAL_MS; const at = (t, fn) => { const d = start + t - now(); if (d <= 0) fn(); else later(fn, d); };
     if (now() >= S.revealAt) { instant = true; cards.forEach((el) => { el.style.transition = 'none'; }); losers.forEach((i) => card(i).classList.add('out', 'gone')); duel(); reveal(); return; }
-    losers.forEach((i, k) => { at(700 + k * 500, () => card(i).classList.add('out')); at(1500 + k * 500, () => card(i).classList.add('gone')); });
-    const t0 = losers.length ? 1500 + 500 * losers.length + 300 : 600;
+    losers.forEach((i, k) => { at(450 + k * 400, () => card(i).classList.add('out')); at(1050 + k * 400, () => card(i).classList.add('gone')); });
+    const t0 = losers.length ? 1050 + 400 * losers.length + 150 : 400;
     at(t0, duel);
-    if (rival !== undefined) {
+    if (rival !== undefined && tease !== 'instant') {
+      // back-and-forth like a roulette: slow → very fast → slows right down and lands.
+      // Odd rounds (questions 2 and 4) fake it: it lands on the WRONG one, which rises and stands there,
+      // then sinks back while the right one lights up and rises. Only transform/opacity change (smooth on any GPU).
       const qi = S.qIndex || 0;
-      const fake = qi % 2 === 1; // questions 2 and 4: fake-out on the wrong answer
-      const speed = [1, 0.92, 1.08, 0.96, 1.04][qi % 5];
-      const base = fake ? [760, 600, 460, 350, 280, 250, 280, 360, 500, 700] : [980, 790, 620, 480, 370, 310, 310, 370, 480, 650, 890, 1180];
-      const gaps = base.map((g) => Math.round(g * speed));
+      const fake = tease === 'fake';
+      const speed = [1, 0.96, 1.04, 0.98, 1.02][qi % 5];
+      const base = fake
+        ? [600, 450, 330, 240, 170, 125, 100, 90, 90, 110, 150, 220, 320, 460, 650, 900]
+        : [650, 500, 380, 280, 200, 150, 120, 100, 90, 90, 100, 120, 150, 200, 280, 380, 500, 650, 850, 1100, 1350];
+      // fit the chase so it ends right before the announcement (plain) or leaves a long hold on the wrong one (fake)
+      const HOLD = fake ? 2600 : 600; // plain: lands on the right one, a short beat, announced
+      const from = t0 + 900; const until = REVEAL_MS - HOLD;
+      const sum = base.reduce((x, y) => x + y, 0);
+      const k = Math.max(0.6, ((until - from) / sum)) * speed;
+      const gaps = base.map((g) => Math.round(g * k));
       const lastOne = fake ? rival : correct; const other = fake ? correct : rival;
-      let t = t0 + 1300; const n = gaps.length + 1; const seq = [];
-      for (let k = 0; k < n; k++) { seq.push([t, (n - 1 - k) % 2 === 0 ? lastOne : other]); if (k < gaps.length) t += gaps[k]; }
-      const hl = (i) => { box.classList.add('teasing'); cards.forEach((el) => el.classList.toggle('hl', Number(el.dataset.ch) === i)); if (window.SFX) SFX.play('tap', 0.6); };
-      seq.forEach(([tt, i]) => at(tt, () => { if (now() < S.revealAt) hl(i); }));
-      if (fake) {
-        const r = card(rival); const end = t;
-        at(end + 500, () => { if (now() < S.revealAt && r) r.classList.add('rise'); }); // slowly looks like the winner…
-        at(REVEAL_MS - 2600, () => { if (r) { r.classList.remove('rise'); r.classList.add('fall'); } }); // …then slowly sinks
-        at(REVEAL_MS - 1300, () => hl(correct)); // and the other one lights up
-      }
+      let t = until - gaps.reduce((x, y) => x + y, 0); const n = gaps.length + 1; const seq = [];
+      for (let j = 0; j < n; j++) { seq.push([t, (n - 1 - j) % 2 === 0 ? lastOne : other, j < gaps.length ? gaps[j] : 900]); if (j < gaps.length) t += gaps[j]; }
+      const hl = (i, g) => {
+        box.style.setProperty('--hlT', `${Math.max(90, Math.min(420, Math.round(g * 0.55)))}ms`);
+        box.classList.add('teasing'); cards.forEach((el) => el.classList.toggle('hl', Number(el.dataset.ch) === i));
+        if (window.SFX) SFX.play('tap', g < 160 ? 0.4 : 0.6);
+      };
+      seq.forEach(([tt, i, g]) => at(tt, () => { if (!done) hl(i, g); }));
+      if (fake) { const r = card(rival); at(t + 200, () => { if (!done && r) r.classList.add('rise'); }); } // the wrong one rises and stays up… then the right one wins in one go
     }
     at(REVEAL_MS, reveal);
   }

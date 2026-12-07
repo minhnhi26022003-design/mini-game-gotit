@@ -708,3 +708,34 @@ html, body { background: #050505; }
 .end-msg { line-height: 2; }
 .face .k1 { margin-bottom: 4px; } .face .k2 { line-height: 1.25; }
 .fin-title { letter-spacing: .04em; }
+
+/* ---------- duel v2: only opacity / transform / translate / scale animate (GPU), no filter or shadow changes ---------- */
+.choices.answer .ch .fcard { will-change: transform, opacity; transition: opacity var(--hlT, .35s) ease, translate 1.2s cubic-bezier(.22,.8,.25,1), scale 1.2s cubic-bezier(.22,.8,.25,1) !important; filter: none !important; animation: none; }
+.choices.answer .ch .fcard .shine { display: none; }
+.choices.answer .ch::before { will-change: opacity; transition: opacity var(--hlT, .35s) ease, transform 1.2s ease; }
+.fcard .ring { position: absolute; inset: 0; border-radius: inherit; z-index: 4; pointer-events: none; box-shadow: inset 0 0 0 3px rgba(255,255,255,.92), inset 0 0 40px rgba(255,255,255,.25); opacity: 0; transition: opacity var(--hlT, .35s) ease; will-change: opacity; }
+.choices.answer .ch.hl .ring, .choices.answer .ch.win .ring, .choices.answer .ch.rise .ring { opacity: 1; }
+.choices.answer .ch.fall .ring { opacity: 0; transition: opacity .9s ease; }
+.choices.answer .ch.hl .fcard, .choices.answer .ch.win .fcard { box-shadow: none; }
+.choices.answer.teasing .ch:not(.hl) .fcard, .choices.answer.teasing .ch:not(.hl) .stat { opacity: .38; filter: none !important; }
+.choices.answer .ch .stat { transition: opacity var(--hlT, .35s) ease; }
+/* rise: lifts up and stays there (glow breathes softly) */
+.choices.answer .ch.rise .fcard { transform: none; translate: 0 -30px; scale: 1.08; opacity: 1; }
+.choices.answer .ch.rise::before { opacity: 1; transform: scale(1.7); animation: breathe 1.6s ease-in-out 1.2s infinite; }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
+/* fall: sinks back slowly and dims */
+.choices.answer .ch.fall .fcard { transform: none; translate: 0 6px; scale: .97; opacity: .38; transition: translate 1.3s cubic-bezier(.5,0,.3,1), scale 1.3s cubic-bezier(.5,0,.3,1), opacity 1.1s ease !important; }
+.choices.answer .ch.fall::before { opacity: 0; animation: none; transition: opacity .9s ease; }
+/* announced: settles back to its normal height while sliding to the centre */
+.choices.answer .ch.win .fcard { translate: 0 0; scale: 1; opacity: 1; transition: translate .9s ease, scale .9s ease, opacity .3s !important; }
+
+/* ---------- reveal v3: no hitch at the announcement ---------- */
+/* rays are painted from the start (invisible), so turning them on costs nothing */
+.rays.pre { opacity: 0; animation: spin 22s linear infinite; transition: opacity .5s ease; will-change: opacity, rotate; }
+.rays.pre.on { opacity: 1; }
+.choices.answer .ch { will-change: transform, opacity; }
+/* the loser of the duel just vanishes (no sinking) */
+.choices.answer .ch.gone { opacity: 0; translate: 0 0; scale: .92; transition: transform 1.2s cubic-bezier(.65,0,.35,1), opacity .22s ease, scale .22s ease !important; }
+.choices.answer .ch.gone .fcard { transition: opacity .22s ease !important; }
+/* the winner slides to the centre a bit faster */
+.choices.answer .ch.win { transition: transform .75s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }

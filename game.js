@@ -97,7 +97,11 @@ function closeBets() {
 }
 
 let answerTimer = null;
-const REVEAL_MS = 14000; // screen: knock out 2 wrong answers, tease between the last two, then reveal
+// Announcement styles, by question: plain chase that lands on the right answer, fake-out on the wrong one,
+// or instant (no back-and-forth at all, for surprise). Screen and phones follow room.revealAt.
+const TEASE = ['plain', 'fake', 'instant', 'fake', 'plain'];
+const teaseOf = (qi) => TEASE[(qi || 0) % TEASE.length];
+const revealMsOf = (qi) => (teaseOf(qi) === 'instant' ? 3200 : 10000);
 function startAnswering() {
   room.phase = 'answering';
   room.readyAt = Date.now() + 3500; // answers appear one by one on the big screen first
@@ -152,7 +156,9 @@ function scoreQuestion() {
   const allInCount = rs.filter((p) => p.result.allIn).length;
   const shownAllIn = [win, drop].filter((p) => p && p.result.allIn).length;
   room.moves = { win: pack(win), drop: pack(drop), othersAllIn: Math.max(0, allInCount - shownAllIn), correctCount: rs.filter((p) => p.result.correct).length, total: rs.length };
-  room.revealAt = Date.now() + (correct === -1 ? 0 : REVEAL_MS);
+  room.revealMs = correct === -1 ? 0 : revealMsOf(room.qIndex);
+  room.tease = teaseOf(room.qIndex);
+  room.revealAt = Date.now() + room.revealMs;
   room.phase = 'answer';
 }
 
@@ -262,6 +268,8 @@ function publicState() {
     votes: after('votes') ? room.votes : null,
     correct: after('answer') ? room.answerIdx : null,
     revealAt: room.revealAt || 0,
+    revealMs: room.revealMs || 10000,
+    tease: room.tease || 'plain',
     moves: after('answer') ? room.moves : null,
     standings: room.standings.slice(0, 10),
     podium: ['wrap', 'winners', 'first', 'end'].includes(ph) ? room.standings.slice(0, 3) : null,
@@ -277,7 +285,7 @@ function playerState(p) {
   const pub = publicState();
   return {
     phase: pub.phase, now: pub.now, config: pub.config, qIndex: pub.qIndex, qTotal: pub.qTotal, roomCode: pub.roomCode,
-    q: pub.q, readyAt: pub.readyAt, timerEnd: pub.timerEnd, correct: pub.correct, revealAt: pub.revealAt,
+    q: pub.q, readyAt: pub.readyAt, timerEnd: pub.timerEnd, correct: pub.correct, revealAt: pub.revealAt, revealMs: pub.revealMs, tease: pub.tease,
     correctLabel: pub.correct !== null && pub.correct >= 0 && curQ() ? `${'ABCD'[pub.correct]}: ${curQ().choices[pub.correct]}` : null,
     questionNo: room.questionNo,
     me: { id: p.id, name: p.name, points: p.points, bet: p.bet, betLocked: p.betLocked, choice: p.choice, choiceLocked: p.choiceLocked, result: p.result, rank: p.rank, prevRank: p.prevRank, inRound: p.inRound, total: playersArr().length },

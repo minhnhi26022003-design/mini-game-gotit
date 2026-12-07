@@ -75,7 +75,7 @@
       case 'answer': {
         const got = m.correctCount;
         const line = S.answerIdx === -1 ? 'Câu hỏi này không có đáp án đúng. Mọi người giữ nguyên điểm!' : got === 0 ? 'Không có người chơi nào trả lời đúng câu này.' : got === m.total ? 'Tất cả người chơi đều trả lời đúng!' : `${got}/${m.total} người trả lời chính xác!`;
-        return SAY + P('<em>(Màn hình lần lượt loại 2 đáp án sai ít người chọn nhất, sau đó giữ lại 2 đáp án cuối trong khoảng 12 giây trước khi công bố. MC đọc theo nhịp màn hình hoặc bấm để công bố sớm.)</em>') + (S.answerIdx === -1 ? '' : P(`Đáp án chính xác là ${hl(ansText(S.answerIdx))}!`)) + P(line);
+        return SAY + P('<em>(Màn hình lần lượt loại 2 đáp án sai ít người chọn nhất, sau đó chạy qua lại giữa 2 đáp án cuối khoảng 7 giây rồi công bố (có câu công bố ngay, không chạy). MC đọc theo nhịp màn hình hoặc bấm để công bố sớm.)</em>') + (S.answerIdx === -1 ? '' : P(`Đáp án chính xác là ${hl(ansText(S.answerIdx))}!`)) + P(line);
       }
       case 'moves': {
         let s = SAY + P('Cùng xem điểm số đã thay đổi như thế nào!');
