@@ -45,7 +45,7 @@
   let floN = 0;
   const flo = (k, x, y, w, r, z, d, o = 1) => `<div class="flo ${ICON[k][1]}" data-ico="${k}" style="left:${x}px;top:${y}px;width:${w}px;--r:${r}deg;z-index:${z};--d:${d}s;opacity:${o}"><img src="${EL(ICON[k][0])}" alt=""><i class="gl" style="-webkit-mask-image:url('${EL(ICON[k][0])}');mask-image:url('${EL(ICON[k][0])}');--sd:${(floN++ % 4) * 1.6}s"></i></div>`;
   // same 4 positions on join / intro / end
-  const iconsJoin = (low) => flo('gift', 300, 112, 330, 14, 4, 19) + flo('scan', 1150, 138, 170, 8, 6, 23) + flo('bubble', 1088, 548, 220, -12, 6, 21, 0.78) + flo('hex', low ? 150 : 318, low ? 650 : 600, 165, -6, 6, 25);
+  const iconsJoin = (low) => flo('gift', 300, 112, 330, 14, 4, 19) + flo('scan', 1150, 138, 170, 8, 6, 23, 0.78) + flo('bubble', 1088, 548, 220, -12, 6, 21, 0.78) + flo('hex', low ? 150 : 318, low ? 650 : 600, 165, -6, 6, 25, 0.78);
   const iconsHero = () => flo('gift', 1262, 108, 300, 14, 2, 19) + flo('bubble', 1300, 470, 200, -12, 2, 22) + flo('scan', 70, 560, 170, 8, 2, 24) + flo('hex', 1420, 690, 150, -6, 2, 26);
   // all 4 logo icons float in the corners during the game, different sizes and opacity
   const cornerIcon = () => flo('hex', -64, 300, 200, 22, 1, 20, 0.9) + flo('bubble', 1478, 196, 128, -10, 1, 24, 0.6) + flo('gift', 1418, 690, 200, 14, 1, 22, 0.8) + flo('scan', 46, 730, 118, 8, 1, 26, 0.5);
@@ -137,7 +137,17 @@
     const c = S.config;
     wm.innerHTML = `<span>${esc(c.brandTop)}</span><span>${esc(c.brandBottom)}</span>`;
     const k = ['winners', 'first'].includes(S.phase) ? 'podium' : `${S.phase}:${S.qIndex}`;
-    if (k !== key) { key = k; clearLater(); marquees = []; if (window.SFX) SFX.stopFx(); build(); }
+    if (k !== key) {
+      const first = !key; key = k; clearLater(); marquees = []; if (window.SFX) SFX.stopFx();
+      // scenes morph into each other: the background stays put, shared pieces (icons, marquee frame, counters,
+      // QR card) glide to their new place, the rest cross-fades. Falls back to a plain swap on older browsers.
+      if (!first && document.startViewTransition && !document.hidden && !window.__noVT) {
+        stage.classList.add('vt');
+        const vt = document.startViewTransition(() => { build(); nameShared(); });
+        vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {});
+        vt.finished.catch(() => {}).then(() => stage.classList.remove('vt'));
+      } else { build(); nameShared(); }
+    }
     update();
   }
 
@@ -246,16 +256,17 @@
         const total = S.seated || st.length;
         const rest = st.slice(3, 10);
         const today = new Date(); const ds = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
+        // name size: fit the longest word on one line, and up to 4 words on the card
+        const nmSize = (nm) => { const w = Math.max(0, ...String(nm).split(' ').map((x) => x.length)); const L2 = String(nm).length; return Math.min(w > 7 ? 34 : w > 6 ? 38 : 46, L2 > 18 ? 32 : L2 > 11 ? 34 : 46); };
         const face = (r, n) => {
           const k = n === 1 ? ['Bạn là', 'Champion'] : n === 2 ? ['Xuất sắc', 'Runner-up'] : ['Đáng nể', '2nd Runner-up'];
           return `<div class="lg">${esc(c.brandTop)}<br>${esc(c.brandBottom)}</div><div class="k1">${k[0]}</div><div class="k2">${k[1]}</div>
-            <div class="nm" style="${r && r.name.length > 14 ? 'font-size:32px' : r && r.name.length > 9 ? 'font-size:38px' : ''}">${esc(r ? r.name : '—')}</div><div class="line"></div>
-            <div class="ft"><div class="rk">${n}<small>/${total}</small></div><div class="rt"><b>${r ? r.points : 0} điểm</b>Hạng ${n}/${total}</div></div>
-            <div class="foot">${esc(String(c.gameTitle).toUpperCase())} · ${ds}</div>`;
+            <div class="nm" style="font-size:${nmSize(r ? r.name : '')}px">${esc(r ? r.name : '—')}</div><div class="line"></div>
+            <div class="ft"><div class="rk">${n}<small>/${total}</small></div><div class="rt"><b>${r ? r.points : 0} điểm</b>Hạng ${n}/${total}</div></div>`;
         };
         // champion: a "book" — the winner page underneath, a "?" cover page on top that gets its corner peeked and is then turned like a page
         const card = (n) => n === 1
-          ? `<div class="wcard w1" data-w="1"><div class="fl"><div class="flip"><div class="face front">${face(st[0], 1)}</div><div class="face back"><div class="q">?</div><div class="foldsh"></div><div class="curl"></div></div></div></div><div class="wflash"></div><div class="sparks">${Array.from({ length: 22 }, () => `<i style="left:${(-30 + Math.random() * 160).toFixed(0)}%;top:${(-12 + Math.random() * 124).toFixed(0)}%;animation-delay:${(Math.random() * 2).toFixed(2)}s;--s:${(0.5 + Math.random()).toFixed(2)}"></i>`).join('')}</div></div>`
+          ? `<div class="wcard w1" data-w="1"><div class="fl"><div class="flip"><div class="face front">${face(st[0], 1)}</div><div class="face back"><div class="q">?</div></div><div class="curl"></div></div></div><div class="wflash"></div><div class="sparks">${Array.from({ length: 22 }, () => `<i style="left:${(-30 + Math.random() * 160).toFixed(0)}%;top:${(-12 + Math.random() * 124).toFixed(0)}%;animation-delay:${(Math.random() * 2).toFixed(2)}s;--s:${(0.5 + Math.random()).toFixed(2)}"></i>`).join('')}</div></div>`
           : `<div class="wcard w${n}" data-w="${n}"><div class="fl"><div class="flip"><div class="face front">${face(st[n - 1], n)}</div><div class="face back"><div class="q">?</div></div></div></div>${n === 1 ? `<div class="wflash"></div><div class="sparks">${Array.from({ length: 22 }, (_, i) => `<i style="left:${(-30 + Math.random() * 160).toFixed(0)}%;top:${(-12 + Math.random() * 124).toFixed(0)}%;animation-delay:${(Math.random() * 2).toFixed(2)}s;--s:${(0.5 + Math.random()).toFixed(2)}"></i>`).join('')}</div>` : ''}</div>`;
         h = `<div class="fin-title">KẾT QUẢ CHUNG CUỘC</div>
           <img class="wglow" data-wglow src="${EL('glow-orange')}" alt="">
@@ -275,6 +286,17 @@
     scene.innerHTML = `<div class="sc">${h}</div>`;
     const fin = () => { pyramidAll(); addChase(scene); addRunner(scene.querySelectorAll('[data-dots] i')); };
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(fin)); else requestAnimationFrame(fin);
+  }
+
+  // give the pieces that exist in both scenes the same name, so the browser morphs them (each name used once)
+  function nameShared() {
+    const used = new Set();
+    const tag = (el, n) => { if (!el || used.has(n)) return; used.add(n); el.style.viewTransitionName = n; };
+    scene.querySelectorAll('.flo[data-ico]').forEach((el) => tag(el, `ico-${el.dataset.ico}`));
+    tag([...scene.querySelectorAll('.mq-wrap')].find((el) => !el.closest('.hidden')), 'frame');
+    tag(scene.querySelector('.capsule'), 'capsule');
+    tag(scene.querySelector('[data-late]'), 'lateqr');
+    tag(scene.querySelector('.intro-wm'), 'wordmark');
   }
 
   // two-line texts: top line always shorter than the bottom line (no widow words)
@@ -438,7 +460,7 @@
     c1.classList.add('in'); c1.classList.add('spin'); // peek: only the left edge/corner lifts, twice
     if (window.SFX) { SFX.duck(0.35, 6); later(() => SFX.play('card', 0.9), 40); later(() => SFX.play('card', 0.9), 1200); later(() => SFX.play('card', 1), 2950); later(() => SFX.play('card', 0.8), 3500); }
     later(() => c1.classList.add('real'), 2900); // the same card lifts from that corner and turns over, left to right
-    later(() => { c1.classList.add('shown'); const g = $('[data-wglow]'); if (g) g.classList.add('on'); if (window.SFX) SFX.play('fanfare', 0.9, { duck: 0.25 }); }, 4300);
+    later(() => { c1.classList.add('shown'); const g = $('[data-wglow]'); if (g) g.classList.add('on'); if (window.SFX) SFX.play('fanfare', 0.9, { duck: 0.25 }); }, 4400); // lands with a small jolt
   }
 
   // ---------- names around the invitation (no overlaps) ----------

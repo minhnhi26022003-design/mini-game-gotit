@@ -220,7 +220,7 @@ function botsAct() {
 }
 
 function uniqueName(name) {
-  let base = String(name || '').trim().toLocaleUpperCase('vi-VN').replace(/\s+/g, ' ').slice(0, 24) || 'NGƯỜI CHƠI';
+  let base = String(name || '').trim().toLocaleUpperCase('vi-VN').replace(/\s+/g, ' ').slice(0, 24).split(' ').slice(0, 5).join(' ').trim() || 'NGƯỜI CHƠI'; // a Vietnamese full name: ≤24 letters, ≤5 words
   const taken = new Set(playersArr().map((p) => p.name));
   if (!taken.has(base)) return base;
   let i = 2; while (taken.has(`${base} ${i}`)) i++;

@@ -739,3 +739,73 @@ html, body { background: #050505; }
 .choices.answer .ch.gone .fcard { transition: opacity .22s ease !important; }
 /* the winner slides to the centre a bit faster */
 .choices.answer .ch.win { transition: transform .75s cubic-bezier(.2,.8,.2,1), opacity .3s ease; }
+
+/* ---------- smooth scene changes (View Transitions) ----------
+   The background is never part of the fade (root = background only, swapped instantly = identical, so no flash).
+   The scene content cross-fades with the browser's own blend (identical pixels stay at full strength, nothing dips). */
+#scene { view-transition-name: scene; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(*) { animation-duration: .7s; animation-timing-function: cubic-bezier(.25,.8,.25,1); }
+::view-transition-group(scene) { animation: none; }
+::view-transition-old(*), ::view-transition-new(*) { animation-duration: .45s; animation-timing-function: ease; }
+/* during a morph, pieces that carry over don't replay their entrance */
+.vt .flo img { animation: none !important; }
+.vt .top-banner.fly { animation: none; }
+.vt .lateqr { animation: none; }
+
+/* translucent brand icons on the opening screens (like zGift) */
+.flo[data-ico] img { transition: opacity .6s; }
+
+/* fake-out / landing: the risen answer lifts high enough to sit over the question bar */
+.choices.answer { z-index: 8; }
+.choices.answer .ch.rise { z-index: 3; }
+.choices.answer .ch.rise .fcard { translate: 0 -78px; scale: 1.12; }
+
+/* champion: the turn is pure 3D transform (no clip-path / blur work while turning) … */
+.wcard.w1.spin .flip { will-change: transform; }
+.wcard.w1.real { animation: none; --curl: 0px; }
+.wcard.w1.real .face.back .curl, .wcard.w1.real .face.back .foldsh { opacity: 0 !important; transition: opacity .15s; }
+.wcard.w1.real .face.back { clip-path: none; }
+.wcard.w1 .face .pf::after, .wcard.w1.real .shine { animation-play-state: paused; }
+/* … and it lands with a small jolt */
+.wcard.w1.shown .fl { animation: jolt .55s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes jolt { 0% { scale: 1; rotate: 0deg; } 22% { scale: 1.08; rotate: -2.2deg; } 48% { scale: .97; rotate: 1.6deg; } 72% { scale: 1.02; rotate: -.6deg; } 100% { scale: 1; rotate: 0deg; } }
+
+/* ---------- winner cards: bigger text, no footer ---------- */
+.face .k1 { margin-top: 30px; font-size: 17px; letter-spacing: .16em; }
+.face .k2 { font-size: 27px; line-height: 1.2; letter-spacing: .03em; }
+.face .nm { line-height: 1.08; letter-spacing: 0; }
+.face .line { margin: 18px 0 14px; }
+.face .rk { font-size: 84px; }
+.face .rk small { font-size: 24px; }
+.face .rt { font-size: 18px; line-height: 1.35; }
+.face .rt b { font-size: 24px; margin-bottom: 2px; }
+.face .foot { display: none; }
+
+/* ---------- champion v4: page turn along the corner fold ----------
+   The "?" page lies on top of the winner page. Its top-left corner folds along a diagonal line; to reveal,
+   that same fold line sweeps across the whole card (like turning a book page), uncovering the winner. */
+.w1 { --W: 310px; --H: 560px; }
+.wcard.w1 .flip, .wcard.w1.in .flip, .wcard.w1.spin .flip, .wcard.w1.real .flip { transform: none !important; transition: none !important; transform-style: flat; }
+.w1 .face { backface-visibility: visible !important; -webkit-backface-visibility: visible !important; }
+.w1 .face.front { transform: none !important; z-index: 1; }
+.wcard.w1 .face.front > * { opacity: 1; }
+.w1 .face.back { transform: none !important; z-index: 2;
+  clip-path: polygon(min(var(--curl), var(--W)) max(0px, var(--curl) - var(--W)), var(--W) max(0px, var(--curl) - var(--W)), var(--W) var(--H),
+    max(0px, var(--curl) - var(--H)) var(--H), max(0px, var(--curl) - var(--H)) min(var(--curl), var(--H))) !important; }
+/* the folded-over part of the page: the cut-off corner mirrored across the fold line */
+.w1 .flip > .curl { position: absolute; left: 0; top: 0; width: calc(var(--W) + var(--H)); height: calc(var(--W) + var(--H)); z-index: 3; pointer-events: none; opacity: 1;
+  clip-path: polygon(var(--curl) var(--curl), var(--curl) max(0px, var(--curl) - var(--W)), min(var(--curl), var(--W)) max(0px, var(--curl) - var(--W)),
+    max(0px, var(--curl) - var(--H)) min(var(--curl), var(--H)), max(0px, var(--curl) - var(--H)) var(--curl));
+  background: linear-gradient(135deg, #fffbea 0%, #f6e6a6 22%, #e7c86c 45%, #cfa443 70%, #b88a2c 100%);
+  transition: opacity .35s ease; }
+.wcard.w1.real { animation: pageTurn 1.5s cubic-bezier(.5,.05,.3,1) both !important; }
+@keyframes pageTurn { 0% { --curl: 0px; } 100% { --curl: 900px; } }
+.wcard.w1.shown .flip > .curl { opacity: 0; }
+.wcard.w1.shown .face.back { visibility: hidden; }
+/* no jolt */
+.wcard.w1.shown .fl { animation: none; }
+.face .k2 { font-size: 24px; letter-spacing: 0; }
+.wcard.w1.spin, .wcard.w1.real { z-index: 12; }
+.wcard.w1.real .flip > .curl { animation: flapFade 1.5s linear both; }
+@keyframes flapFade { 0%, 62% { opacity: 1; } 100% { opacity: 0; } }
